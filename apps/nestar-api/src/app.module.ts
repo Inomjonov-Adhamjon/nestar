@@ -16,11 +16,11 @@ import { DatabaseModule } from './database/database.module.js';
 			playground: true,
 			uploads: false,
 			autoSchemaFile: true,
-		}),
+		}),  
 		ComponentsModule,
 		DatabaseModule,
 	],
 	controllers: [AppController],
-	providers: [AppService, AppResolver],
+	providers: [AppService, AppResolver],  
 })
 export class AppModule {}

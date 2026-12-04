@@ -4,7 +4,6 @@
   "sourceRoot": "apps/nestar-api/src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "builder": "tsc",
     "tsConfigPath": "apps/nestar-api/tsconfig.app.json"
   },
   "monorepo": true,
