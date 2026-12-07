@@ -7,6 +7,7 @@ import { AppResolver } from './app.resolver.js';
 import { AppService } from './app.service.js';
 import { ComponentsModule } from './components/components.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { T } from './libs/types/common.js';
 
 @Module({
 	imports: [
@@ -16,11 +17,22 @@ import { DatabaseModule } from './database/database.module.js';
 			playground: true,
 			uploads: false,
 			autoSchemaFile: true,
-		}),  
+			formatError: (error: T) => {
+				const graphQLFormattedError = {
+					extensions: {
+						code: error?.extensions.code,
+					},
+					message:
+						error?.extensions?.response?.message || error?.extensions?.response?.message || error?.message,
+				};
+				console.log('GRAPHQL GLOBAL ERR', graphQLFormattedError);
+				return graphQLFormattedError;
+			},
+		}),
 		ComponentsModule,
 		DatabaseModule,
 	],
 	controllers: [AppController],
-	providers: [AppService, AppResolver],  
+	providers: [AppService, AppResolver],
 })
-export class AppModule {}
+export class AppModule { }
