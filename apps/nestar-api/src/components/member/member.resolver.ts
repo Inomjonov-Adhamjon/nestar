@@ -2,6 +2,10 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service.js';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import * as mongoose from 'mongoose';
 
 @Resolver()
 export class MemberResolver {
@@ -19,12 +23,22 @@ export class MemberResolver {
         return this.memberService.login(input);
     }
 
-    // Authenticated
+    @UseGuards(AuthGuard)
     @Mutation(() => String)
-    public async updateMember(): Promise<string> {
+    public async updateMember(@AuthMember('_id') memberId: mongoose.ObjectId): Promise<string> {
         console.log("Mutation: updateMember")
         return this.memberService.updateMember();
     }
+
+
+    @UseGuards(AuthGuard)
+    @Query(() => String)
+    public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
+        console.log("Mutation: checkAuth")
+        console.log("memberNick", memberNick)
+        return `hi ${memberNick}`
+    }
+
 
     @Query(() => String)
     public async getMember(): Promise<string> {
@@ -40,8 +54,8 @@ export class MemberResolver {
         return this.memberService.getAllMembersByAdmin();
     }
 
-     // Authorization Admin
-   @Mutation(() => String)
+    // Authorization Admin
+    @Mutation(() => String)
     public async updateMemberByAdmin(): Promise<string> {
         console.log("Mutation: updateMemberByAdmin")
         return this.memberService.updateMemberByAdmin();
