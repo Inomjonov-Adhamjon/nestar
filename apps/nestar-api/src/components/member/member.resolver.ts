@@ -9,38 +9,33 @@ import * as mongoose from 'mongoose';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 
 @Resolver()
 export class MemberResolver {
     constructor(private readonly memberService: MemberService) { }
 
+    // SignUp
     @Mutation(() => Member)
     public async signup(@Args("input") input: MemberInput): Promise<Member> {
         console.log("Mutation: signup");
         return this.memberService.signup(input);
     }
-
+    // Login
     @Mutation(() => Member)
     public async login(@Args("input") input: LoginInput): Promise<Member> {
         console.log("Mutation: login");
         return this.memberService.login(input);
     }
 
-    @UseGuards(AuthGuard)
-    @Mutation(() => String)
-    public async updateMember(@AuthMember('_id') memberId: mongoose.ObjectId): Promise<string> {
-        console.log("Mutation: updateMember")
-        return this.memberService.updateMember();
-    }
-
-
+    // checkAuth
     @UseGuards(AuthGuard)
     @Query(() => String)
     public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
         console.log("Mutation: checkAuth")
         return `hi ${memberNick}`
     }
-
+    // checkAuthRoles
     @Roles(MemberType.USER, MemberType.AGENT)
     @UseGuards(RolesGuard)
     @Query(() => String)
@@ -48,6 +43,19 @@ export class MemberResolver {
         console.log("Mutation: checkAuthRoles")
         return `hi ${authMember.memberNick} you are ${authMember.memberType}`
     }
+
+    // updateMember
+    @UseGuards(AuthGuard)
+    @Mutation(() => Member)
+    public async updateMember(
+        @Args('input') input: MemberUpdate,
+        @AuthMember('_id') memberId: mongoose.ObjectId
+    ): Promise<Member> {
+        console.log("Mutation: updateMember")
+        delete (input as any)._id;
+        return this.memberService.updateMember(memberId, input);
+    }
+
 
     @Query(() => String)
     public async getMember(): Promise<string> {
