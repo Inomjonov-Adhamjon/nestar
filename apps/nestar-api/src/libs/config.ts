@@ -1,6 +1,6 @@
 import { ObjectId } from "bson"
 
-
+export const availableAgentsSorts = ["createdAt", "updatedAt", "membersLikes", "memberViews", "memberRank"]
 
 
 export const shapeIntoMongooseObjectId = (target: any) => {

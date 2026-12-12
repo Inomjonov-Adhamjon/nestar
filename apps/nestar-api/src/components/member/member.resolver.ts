@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service.js';
-import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
-import { Member } from '../../libs/dto/member/member.js';
+import { AgentsInquiry, LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
+import { Member, Members } from '../../libs/dto/member/member.js';
 import { UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
@@ -72,6 +72,15 @@ export class MemberResolver {
         return this.memberService.getMember(memberId, targetId);
     }
 
+    @UseGuards(WithoutGuard)
+    @Query(() => Members)
+    public async getAgents(
+         @Args("input") input: AgentsInquiry,
+        @AuthMember('_id') memberId: mongoose.ObjectId
+    ): Promise<Members>  {
+
+        return this.memberService.getAgents(memberId, input)
+    }
 
     /** ADMIN**/
     // Authorization Admin
