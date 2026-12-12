@@ -1,7 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsIn, IsNotEmpty, IsOptional, Length, Min,} from 'class-validator';
-import { MemberAuthType, MemberType } from '../../enums/member.enum.js';
-import { availableAgentsSorts } from '../../config.js';
+import { IsIn, IsNotEmpty, IsOptional, Length, Min, } from 'class-validator';
+import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum.js';
+import { availableAgentsSorts, availableMembersSort } from '../../config.js';
 import { Direction } from '../../enums/common.enum.js';
 
 
@@ -46,8 +46,8 @@ export class LoginInput {
 
 @InputType()
 class AISearch {
-  @IsNotEmpty()
-  @Field(() => String, {nullable: true})
+  @IsOptional()
+  @Field(() => String, { nullable: true })
   text: string
 }
 
@@ -58,21 +58,64 @@ export class AgentsInquiry {
   @Field(() => Int)
   page: number
 
-@IsNotEmpty()
+  @IsNotEmpty()
   @Min(1)
   @Field(() => Int)
   limit: number
 
   @IsOptional()
   @IsIn(availableAgentsSorts)
-  @Field(() => String, {nullable: true})
+  @Field(() => String, { nullable: true })
   sort?: string
 
   @IsOptional()
-  @Field(() => Direction, {nullable: true})
+  @Field(() => Direction, { nullable: true })
   direction?: Direction
 
   @IsNotEmpty()
   @Field(() => AISearch)
   search: AISearch
+}
+
+// ====
+
+@InputType()
+class MISearch {
+  @IsOptional()
+  @Field(() => MemberStatus, { nullable: true })
+  memberStatus?: MemberStatus
+
+  @IsOptional()
+  @Field(() => MemberType, { nullable: true })
+  memberType?: MemberType
+
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  text: string
+}
+
+@InputType()
+export class MembersInquiry {
+  @IsNotEmpty()
+  @Min(1)
+  @Field(() => Int)
+  page: number
+
+  @IsNotEmpty()
+  @Min(1)
+  @Field(() => Int)
+  limit: number
+
+  @IsOptional()
+  @IsIn(availableMembersSort)
+  @Field(() => String, { nullable: true })
+  sort?: string
+
+  @IsOptional()
+  @Field(() => Direction, { nullable: true })
+  direction?: Direction
+
+  @IsNotEmpty()
+  @Field(() => MISearch)
+  search: MISearch
 }

@@ -2,14 +2,13 @@ import { BadRequestException, Injectable, InternalServerErrorException } from '@
 import { InjectModel } from '@nestjs/mongoose';
 import mongoose, { Model } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member.js';
-import { AgentsInquiry, LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { AuthService } from '../auth/auth.service.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { T } from '../../libs/types/common.js';
 import { ViewService } from '../view/view.service.js';
-import { ViewInput } from '../../libs/dto/view/view.input.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 
 @Injectable()
@@ -119,16 +118,49 @@ export class MemberService {
             }
         ]).exec()
         console.log("result,", result)
-        if(!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND)
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND)
         return result[0];
     }
 
-    public async getAllMembersByAdmin(): Promise<string> {
-        return "getAllMembersByAdmin executed"
+    public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
+        const {memberStatus, memberType, text } = input.search;
+        const match: T = {};
+        const sort: T = { [input?.sort ?? "createdAt"]: input?.direction ?? Direction.DESC };
+
+        if(memberStatus) match.memberStatus = memberStatus
+        if(memberType) match.memberType = memberType
+        if (text) match.memberNick = { $regex: new RegExp(text, 'i') };
+        console.log("match", match)
+
+        const result = await this.memberModel.aggregate([
+            { $match: match },
+            { $sort: sort },
+            {
+                $facet: {
+                    list: [
+                        { $skip: (input.page - 1) * input.limit },
+                        { $limit: input.limit }
+                    ],
+                    metaCounter: [{ $count: 'total' }],
+                }
+            }
+        ]).exec()
+        console.log("result,", result)
+        if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND)
+        return result[0];
     }
 
-    public async updateMemberByAdmin(): Promise<string> {
-        return "updateMemberByAdmin executed"
+    public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
+        const result: Member | null = await this.memberModel.findOneAndUpdate(
+            {_id: input._id},
+            input,
+            {new: true}
+        ).exec();
+        if(!result) throw new InternalServerErrorException(Message.UPDATE_FAILED)
+
+
+
+        return result
     }
 
 }
