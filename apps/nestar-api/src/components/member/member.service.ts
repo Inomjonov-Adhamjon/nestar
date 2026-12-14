@@ -7,7 +7,7 @@ import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
 import { AuthService } from '../auth/auth.service.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
-import { T } from '../../libs/types/common.js';
+import { StatisticModifier, T } from '../../libs/types/common.js';
 import { ViewService } from '../view/view.service.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 
@@ -123,12 +123,12 @@ export class MemberService {
     }
 
     public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
-        const {memberStatus, memberType, text } = input.search;
+        const { memberStatus, memberType, text } = input.search;
         const match: T = {};
         const sort: T = { [input?.sort ?? "createdAt"]: input?.direction ?? Direction.DESC };
 
-        if(memberStatus) match.memberStatus = memberStatus
-        if(memberType) match.memberType = memberType
+        if (memberStatus) match.memberStatus = memberStatus
+        if (memberType) match.memberType = memberType
         if (text) match.memberNick = { $regex: new RegExp(text, 'i') };
         console.log("match", match)
 
@@ -152,15 +152,30 @@ export class MemberService {
 
     public async updateMemberByAdmin(input: MemberUpdate): Promise<Member> {
         const result: Member | null = await this.memberModel.findOneAndUpdate(
-            {_id: input._id},
+            { _id: input._id },
             input,
-            {new: true}
+            { new: true }
         ).exec();
-        if(!result) throw new InternalServerErrorException(Message.UPDATE_FAILED)
-
-
+        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED)
 
         return result
+    };
+
+
+    public async memberStatsEditor(input: StatisticModifier): Promise<Member> {
+        console.log("executed member stats")
+        const { _id, targetKey, modifier } = input;
+        const result: Member | null = await this.memberModel
+            .findByIdAndUpdate(
+                _id,
+                {
+                    $inc: { [targetKey]: modifier },
+                },
+                { new: true }
+            ).exec();
+
+        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+        return result;
     }
 
 }
