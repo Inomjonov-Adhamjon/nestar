@@ -12,7 +12,7 @@ import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { getSerialForImage, shapeIntoMongooseObjectId, validMimeTypes } from '../../libs/config.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
-import { GraphQLUpload, FileUpload } from 'graphql-upload';
+import { GraphQLUpload, type FileUpload } from 'graphql-upload';
 import { createWriteStream } from 'fs';
 import { Message } from '../../libs/enums/common.enum.js';
 
