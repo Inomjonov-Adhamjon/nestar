@@ -18,9 +18,6 @@ export class ViewService {
             return await this.viewModel.create(input)
         } else return null
 
-
-
-        return null
     }
 
     private async checkViewExistance(input: ViewInput): Promise<View | null> {
