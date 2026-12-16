@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { Member, Members } from '../../libs/dto/member/member.js';
 import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
@@ -57,7 +57,7 @@ export class MemberService {
 
     }
 
-    public async updateMember(memberId: mongoose.ObjectId, input: MemberUpdate): Promise<Member> {
+    public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
         const result: Member | null = await this.memberModel.findOneAndUpdate(
             { _id: memberId, memberStatus: MemberStatus.ACTIVE },
             input,
@@ -72,7 +72,7 @@ export class MemberService {
         return result
     }
 
-    public async getMember(memberId: mongoose.ObjectId, targetId: mongoose.ObjectId): Promise<Member> {
+    public async getMember(memberId: ObjectId | null, targetId: ObjectId): Promise<Member> {
         const search: T = {
             _id: targetId,
             memberStatus: {
@@ -96,7 +96,7 @@ export class MemberService {
         return targetMember
     }
 
-    public async getAgents(memberId: mongoose.ObjectId, input: AgentsInquiry): Promise<Members> {
+    public async getAgents(memberId: ObjectId, input: AgentsInquiry): Promise<Members> {
         const { text } = input.search;
         const match: T = { memberType: MemberType.AGENT, memberStatus: MemberStatus.ACTIVE };
         const sort: T = { [input?.sort ?? "createdAt"]: input?.direction ?? Direction.DESC };
