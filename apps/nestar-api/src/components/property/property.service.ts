@@ -87,15 +87,15 @@ export class PropertyService {
 
 
     public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<Property> {
-        let { propertyStatus, soldAt, deletedAt } = input;
+        let { propertyStatus } = input;
         const search: T = {
             _id: input._id,
             memberId: memberId,
             propertyStatus: PropertyStatus.ACTIVE,
         };
 
-        if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate(); // royhatga olayapmiz
-        else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate(); // royhatga olayapmiz
+        if (propertyStatus === PropertyStatus.SOLD) input.soldAt = moment().toDate(); // royhatga olayapmiz
+        else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = moment().toDate(); // royhatga olayapmiz
 
         const result = await this.propertyModel
             .findOneAndUpdate(search, input, {
@@ -104,7 +104,7 @@ export class PropertyService {
             .exec();
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
-        if (soldAt || deletedAt) {
+        if (input.soldAt || input.deletedAt) {
             await this.memberService.memberStatsEditor({
                 _id: memberId,
                 targetKey: 'memberProperties',
