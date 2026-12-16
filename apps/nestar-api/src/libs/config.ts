@@ -4,6 +4,16 @@ export const availableAgentsSorts = ["createdAt", "updatedAt", "membersLikes", "
 
 export const availableMembersSort = ["createdAt", "updatedAt", "membersLikes", "memberViews"]
 
+export const availableOptions = ['propertyBarter', 'propertyRent'];
+export const availablePropertySorts = [
+    'createdAt',
+    'updatedAt',
+    'propertyLikes',
+    'propertyViews',
+    'propertyRank',
+    'propertyPrice',
+];
+
 
 
 // IMAGE CONFIGURATION
@@ -18,4 +28,13 @@ export const getSerialForImage = (filename: string) => {
 
 export const shapeIntoMongooseObjectId = (target: any) => {
     return typeof target === 'string' ? new ObjectId(target) : target
+};
+
+export const lookupMember = {
+    $lookup: {
+        from: 'members', // collectiondan 
+        localField: 'memberId',
+        foreignField: '_id',
+        as: 'memberData',
+    },
 };
