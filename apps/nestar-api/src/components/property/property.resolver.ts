@@ -100,4 +100,14 @@ export class PropertyResolver {
         return await this.propertyService.updatePropertyByAdmin(input);
     }
 
+
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Mutation((returns) => Property)
+    public async removePropertyByAdmin(@Args('propertyId') input: string): Promise<Property> {
+        console.log('Mutation: removePropertyByAdmin');
+        const propertyId = shapeIntoMongooseObjectId(input);
+        return await this.propertyService.removePropertyByAdmin(propertyId);
+    }
+
 }
