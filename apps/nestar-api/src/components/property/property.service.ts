@@ -87,7 +87,7 @@ export class PropertyService {
 
 
     public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<Property> {
-        let { propertyStatus } = input;
+        let { propertyStatus, soldAt, deletedAt } = input;
         const search: T = {
             _id: input._id,
             memberId: memberId,
@@ -104,7 +104,7 @@ export class PropertyService {
             .exec();
         if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
-        if (input.soldAt || input.deletedAt) {
+        if (soldAt || deletedAt) {
             await this.memberService.memberStatsEditor({
                 _id: memberId,
                 targetKey: 'memberProperties',
@@ -246,5 +246,36 @@ export class PropertyService {
 
         return result[0];
     }
+
+
+    public async updatePropertyByAdmin(input: PropertyUpdate): Promise<Property> {
+        let { propertyStatus, soldAt, deletedAt } = input;
+        const search: T = {
+            _id: input._id,
+            propertyStatus: PropertyStatus.ACTIVE,
+        };
+        // sana muhrlash
+        if (propertyStatus === PropertyStatus.SOLD) input.soldAt = moment().toDate();
+        else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = moment().toDate();
+
+        const result = await this.propertyModel
+            .findOneAndUpdate(search, input, {
+                new: true,
+            })
+            .exec();
+
+        if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+
+        if (soldAt || deletedAt) {
+            await this.memberService.memberStatsEditor({
+                _id: result.memberId,
+                targetKey: 'memberProperties',
+                modifier: -1,
+            });
+        }
+
+        return result;
+    }
+
 
 }
