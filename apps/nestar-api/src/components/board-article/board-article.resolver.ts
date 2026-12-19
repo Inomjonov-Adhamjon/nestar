@@ -4,11 +4,14 @@ import { UseGuards } from '@nestjs/common';
 import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import mongoose from 'mongoose';
-import { BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
+import { AllBoardArticlesInquiry, BoardArticleInput, BoardArticlesInquiry } from '../../libs/dto/board-article/board-article.input.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { shapeIntoMongooseObjectId } from '../../libs/config.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Resolver()
 export class BoardArticleResolver {
@@ -56,6 +59,40 @@ export class BoardArticleResolver {
     ): Promise<BoardArticles> {
         console.log('Query:, getBoardArticles');
         return await this.boardArticleService.getBoardArticles(memberId, input);
+    }
+
+
+    /** ADMIN */
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Query((returns) => BoardArticles)
+    public async getAllBoardArticlesByAdmin(
+        @Args('input') input: AllBoardArticlesInquiry,
+        @AuthMember('_id') memberId: mongoose.ObjectId,
+    ): Promise<BoardArticles> {
+        console.log('Query: getAllBoardArticlesByAdmin');
+        return await this.boardArticleService.getAllBoardArticlesByAdmin(input);
+    }
+
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Mutation((returns) => BoardArticle)
+    public async updateBoardArticleByAdmin(
+        @Args('input')
+        input: BoardArticleUpdate,
+    ): Promise<BoardArticle> {
+        console.log('Mutation: updateBoardArticleByAdmin');
+        input._id = shapeIntoMongooseObjectId(input._id);
+        return await this.boardArticleService.updateBoardArticleByAdmin(input);
+    }
+
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Mutation((returns) => BoardArticle)
+    public async removeBoardArticleByAdmin(@Args('articleId') input: string): Promise<BoardArticle> {
+        console.log('Mutation: removeBoardArticleByAdmin');
+        const articleId = shapeIntoMongooseObjectId(input);
+        return await this.boardArticleService.removeBoardArticleByAdmin(articleId);
     }
 
 
