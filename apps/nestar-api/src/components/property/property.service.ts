@@ -75,16 +75,6 @@ export class PropertyService {
 
     }
 
-    private async propertyStatsEditor(input: StatisticModifier): Promise<Property | null> {
-        const { _id, targetKey, modifier } = input;
-        return await this.propertyModel.findByIdAndUpdate(
-            _id,
-            { $inc: { [targetKey]: modifier } },
-            { new: true },
-        )
-            .exec()
-    }
-
 
     public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<Property> {
         let { propertyStatus, soldAt, deletedAt } = input;
@@ -278,12 +268,24 @@ export class PropertyService {
     }
 
 
-     public async removePropertyByAdmin(propertyId: ObjectId): Promise<Property> {
+    public async removePropertyByAdmin(propertyId: ObjectId): Promise<Property> {
         const search: T = { _id: propertyId, propertyStatus: PropertyStatus.DELETE };
         const result = await this.propertyModel.findOneAndDelete(search).exec();
         if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
 
         return result;
+    }
+
+
+
+    private async propertyStatsEditor(input: StatisticModifier): Promise<Property | null> {
+        const { _id, targetKey, modifier } = input;
+        return await this.propertyModel.findByIdAndUpdate(
+            _id,
+            { $inc: { [targetKey]: modifier } },
+            { new: true },
+        )
+            .exec()
     }
 
 
