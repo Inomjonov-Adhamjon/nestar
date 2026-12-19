@@ -278,7 +278,7 @@ export class PropertyService {
 
 
 
-    private async propertyStatsEditor(input: StatisticModifier): Promise<Property | null> {
+    public async propertyStatsEditor(input: StatisticModifier): Promise<Property | null> {
         const { _id, targetKey, modifier } = input;
         return await this.propertyModel.findByIdAndUpdate(
             _id,

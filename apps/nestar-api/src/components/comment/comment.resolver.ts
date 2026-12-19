@@ -1,4 +1,49 @@
-import { Resolver } from '@nestjs/graphql';
+import { AuthGuard } from './../auth/guards/auth.guard.js';
+import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
+import { CommentService } from './comment.service.js';
+import { UseGuards } from '@nestjs/common';
+import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input.js';
+import * as mongoose from 'mongoose';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { Comments, Comment } from '../../libs/dto/comment/comment.js';
+import { CommentUpdate } from '../../libs/dto/comment/comment.update.js';
+import { shapeIntoMongooseObjectId } from '../../libs/config.js';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
 
 @Resolver()
-export class CommentResolver {}
+export class CommentResolver {
+    constructor(private readonly commentService: CommentService) { }
+
+    @UseGuards(AuthGuard)
+    @Mutation((returns) => Comment)
+    public async createComment(
+        @Args('input') input: CommentInput,
+        @AuthMember('_id') memberId: mongoose.ObjectId,
+    ): Promise<Comment> {
+        console.log('Mutation: createComment');
+        return await this.commentService.createComment(memberId, input) as unknown as Comment;
+    }
+
+    @UseGuards(AuthGuard)
+    @Mutation((returns) => Comment)
+    public async updateComment(
+        @Args('input') input: CommentUpdate,
+        @AuthMember('_id') memberId: mongoose.ObjectId,
+    ): Promise<Comment> {
+        console.log('Mutation: updateComment');
+        input._id = shapeIntoMongooseObjectId(input._id);
+        return await this.commentService.updateComment(memberId, input) as unknown as Comment;
+    }
+
+    @UseGuards(WithoutGuard)
+    @Query((returns) => Comments)
+    public async getComments(
+        @Args('input') input: CommentsInquiry,
+        @AuthMember('_id') memberId: mongoose.ObjectId,
+    ): Promise<Comments> {
+        console.log('Query: getComments');
+        input.search.commentRefId = shapeIntoMongooseObjectId(input.search.commentRefId);
+        return await this.commentService.getComments(memberId, input);
+    }
+
+}
