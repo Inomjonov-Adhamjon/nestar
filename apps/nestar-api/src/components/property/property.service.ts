@@ -12,6 +12,9 @@ import { ViewService } from '../view/view.service.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import moment from 'moment';
 import { lookupMember, shapeIntoMongooseObjectId } from '../../libs/config.js';
+import { LikeService } from '../like/like.service.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 
 @Injectable()
 export class PropertyService {
@@ -19,7 +22,8 @@ export class PropertyService {
         @InjectModel("Property")
         private readonly propertyModel: Model<Property>,
         private memberService: MemberService,
-        private viewService: ViewService
+        private viewService: ViewService,
+        private likeService: LikeService,
     ) { }
 
     public async createProperty(input: PropertyInput): Promise<Property> {
@@ -203,7 +207,24 @@ export class PropertyService {
         return result[0]; //birinchi va yagona elementni olish.
     }
 
+    public async likeTargetProperty(memberId: ObjectId, likeRefId: ObjectId): Promise<Property> {
+        const target: Property | null = await this.propertyModel
+            .findOne({ _id: likeRefId, propertyStatus: PropertyStatus.ACTIVE })
+            .exec();
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
+        const input: LikeInput = {
+            memberId: memberId,
+            likeRefId: likeRefId,
+            likeGroup: LikeGroup.PROPERTY,
+        };
+
+        const modifier: number = await this.likeService.toggleLike(input); // like bor edi => ochir -1 qaytar, yoqmi +1 qaytar
+        const result = await this.propertyStatsEditor({ _id: likeRefId, targetKey: 'propertyLikes', modifier: modifier });
+
+        if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+        return result;
+    }
 
     // admin 
     public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {

@@ -11,6 +11,7 @@ import { type ObjectId } from 'mongoose';
 import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { shapeIntoMongooseObjectId } from '../../libs/config.js';
 import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 
 @Resolver()
 export class PropertyResolver {
@@ -76,7 +77,14 @@ export class PropertyResolver {
         return await this.propertyService.getAgentProperties(memberId, input);
     }
 
-
+    // Front-end: yurakcha bosildi ==>...
+    @UseGuards(AuthGuard)
+    @Mutation(() => Property)
+    public async likeTargetProperty(@Args("propertyId") input: string, @AuthMember('_id') memberId: ObjectId,): Promise<Property> {
+        console.log('Mutation: likeTargetProperty');
+        const likeRefId = shapeIntoMongooseObjectId(input);
+        return await this.propertyService.likeTargetProperty(memberId, likeRefId);
+    }
 
     /** ADMIN **/
     @Roles(MemberType.ADMIN)
@@ -91,7 +99,7 @@ export class PropertyResolver {
     }
 
 
-      @Roles(MemberType.ADMIN)
+    @Roles(MemberType.ADMIN)
     @UseGuards(RolesGuard)
     @Mutation((returns) => Property)
     public async updatePropertyByAdmin(@Args('input') input: PropertyUpdate): Promise<Property> {
