@@ -11,6 +11,9 @@ import { BoardArticleStatus } from '../../libs/enums/board-article.enum.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
 import { lookupMember, shapeIntoMongooseObjectId } from '../../libs/config.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
+import { LikeService } from '../like/like.service.js';
 
 @Injectable()
 export class BoardArticleService {
@@ -19,6 +22,7 @@ export class BoardArticleService {
         private readonly boardArticleModel: Model<BoardArticle>,
         private readonly memberService: MemberService,
         private readonly viewService: ViewService,
+        private readonly likeService: LikeService,
 
     ) { }
 
@@ -126,6 +130,29 @@ export class BoardArticleService {
         return result[0];
     }
 
+    public async likeTargetBoardArticle(memberId: ObjectId, likeRefId: ObjectId): Promise<BoardArticle> {
+        const target: BoardArticle | null = await this.boardArticleModel
+            .findOne({ _id: likeRefId, articleStatus: BoardArticleStatus.ACTIVE })
+            .exec();
+
+        if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+        const input: LikeInput = {
+            memberId: memberId,
+            likeRefId: likeRefId,
+            likeGroup: LikeGroup.ARTICLE,
+        };
+
+        const modifier: number = await this.likeService.toggleLike(input);  // +1 yoki -1
+        const result = await this.boardArticleStatsEditor({
+            _id: likeRefId,
+            targetKey: 'articleLikes',
+            modifier: modifier,   // ← o'sha son shu yerga uzatildi
+        });
+
+        if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+        return result;
+    }
 
     /** ADMIN */
     public async getAllBoardArticlesByAdmin(input: AllBoardArticlesInquiry): Promise<BoardArticles> {
