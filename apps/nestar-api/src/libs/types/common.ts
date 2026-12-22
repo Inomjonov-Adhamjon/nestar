@@ -9,3 +9,5 @@ export interface StatisticModifier {
 	targetKey: string; // memberPropertise misol
 	modifier: number; //  + 1 
 }
+// ESM: breaks the circular import between member.ts and follow.ts in decorator metadata
+export type Relation<T> = T;

@@ -17,7 +17,8 @@ export class FollowResolver {
     @Mutation((returns) => Follower)
     public async subscribe(
         @Args('input') input: string, // kimga follow shuni idsi
-        @AuthMember('_id') memberId: mongoose.ObjectId): Promise<Follower> {
+        @AuthMember('_id') memberId: mongoose.ObjectId 
+    ): Promise<Follower> {
         console.log('Muttation: subscribe');
         const followingId = shapeIntoMongooseObjectId(input);
         return await this.followService.subscribe(memberId, followingId);
