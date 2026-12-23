@@ -10,7 +10,7 @@ import { StatisticModifier, T } from '../../libs/types/common.js';
 import { BoardArticleStatus } from '../../libs/enums/board-article.enum.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
-import { lookupMember, shapeIntoMongooseObjectId } from '../../libs/config.js';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongooseObjectId } from '../../libs/config.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { LikeGroup } from '../../libs/enums/like.enum.js';
 import { LikeService } from '../like/like.service.js';
@@ -118,7 +118,7 @@ export class BoardArticleService {
                         list: [
                             { $skip: (input.page - 1) * input.limit },
                             { $limit: input.limit },
-                            // lookupAuthMemberLiked(memberId, "$_id"),
+                            lookupAuthMemberLiked(memberId, "$_id"),
                             lookupMember,
                             { $unwind: '$memberData' },
                         ],
