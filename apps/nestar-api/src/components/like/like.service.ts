@@ -1,10 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { Like, MeLiked } from '../../libs/dto/like/like.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { T } from '../../libs/types/common.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { OrdinaryInquiry } from '../../libs/dto/property/propertyInput.js';
+import { Properties } from '../../libs/dto/property/property.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
+import { lookupFavorite } from '../../libs/config.js';
 
 @Injectable()
 export class LikeService {
@@ -36,5 +40,45 @@ export class LikeService {
         const { memberId, likeRefId } = input;
         const result = await this.likeModel.findOne({ memberId: memberId, likeRefId: likeRefId }).exec();
         return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : [];
+    }
+
+
+    public async getFavoriteProperties(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+        const { page, limit } = input;
+        const match: T = { likeGroup: LikeGroup.PROPERTY, memberId: memberId };
+
+        const data: T = await this.likeModel
+            .aggregate([
+                { $match: match },
+                { $sort: { updatedAt: -1 } }, // eng ohirgi like bosilganla
+                {
+                    $lookup: { // uylarni tortib olish
+                        from: 'properties',
+                        localField: 'likeRefId',
+                        foreignField: '_id',
+                        as: 'favoriteProperty',
+                    },
+                },
+                { $unwind: '$favoriteProperty' },
+                {
+                    $facet: {//  ikkiga bo'lish
+                        list: [
+                            { $skip: (page - 1) * limit },
+                            { $limit: limit },
+                            lookupFavorite, // (ichma-ich member JOIN)
+                            { $unwind: '$favoriteProperty.memberData' },
+                        ],
+                        metaCounter: [{ $count: 'total' }],
+                    },
+                },
+            ])
+            .exec();
+
+        // console.log('data:', data);
+        // bo'sh idish tayyorlash
+        const result: Properties = { list: [], metaCounter: data[0].metaCounter };
+        result.list = data[0].list.map((ele) => ele.favoriteProperty);
+        // console.log('result:', result);
+        return result;
     }
 }
